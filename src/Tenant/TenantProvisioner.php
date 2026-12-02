@@ -52,12 +52,12 @@ class TenantProvisioner
     /** @param array<string, mixed> $config */
     private function createDatabase(array $config, string $dbName): void
     {
-        $this->getRootPdo($config)->exec("CREATE DATABASE IF NOT EXISTS {$dbName}");
+        $this->getRootPdo($config)->exec("CREATE DATABASE IF NOT EXISTS `{$dbName}`");
     }
 
     /** @param array<string, mixed> $config */
     private function dropDatabase(array $config, string $dbName): void
     {
-        $this->getRootPdo($config)->exec("DROP DATABASE IF EXISTS {$dbName}");
+        $this->getRootPdo($config)->exec("DROP DATABASE IF EXISTS `{$dbName}`");
     }
 }

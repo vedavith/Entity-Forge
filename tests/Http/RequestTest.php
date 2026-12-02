@@ -14,6 +14,13 @@ class RequestTest extends TestCase
         $this->assertSame('acme', $request->header('X-Tenant-ID'));
     }
 
+    public function test_header_lookup_is_case_insensitive(): void
+    {
+        $request = new Request(headers: ['X-Tenant-Id' => 'acme']);
+
+        $this->assertSame('acme', $request->header('X-TENANT-ID'));
+    }
+
     public function test_header_returns_null_when_absent(): void
     {
         $request = new Request();

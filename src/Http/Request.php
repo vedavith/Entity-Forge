@@ -45,7 +45,7 @@ class Request
 
     public function header(string $key): ?string
     {
-        return $this->headers[$key] ?? null;
+        return array_change_key_case($this->headers, CASE_LOWER)[strtolower($key)] ?? null;
     }
 
     public function query(string $key): mixed

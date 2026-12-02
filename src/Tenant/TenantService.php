@@ -22,7 +22,7 @@ class TenantService
 
     public function onboard(string $tenantId, string $name): void
     {
-        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $tenantId)) {
+        if (!preg_match(TenantContext::ID_PATTERN, $tenantId)) {
             throw new \Exception("Invalid tenant ID '{$tenantId}': only letters, numbers, hyphens, and underscores are allowed.");
         }
 

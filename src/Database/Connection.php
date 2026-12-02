@@ -21,13 +21,22 @@ class Connection
                 $config['database']
             );
 
+            $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
+
+            if ($config['driver'] === 'mysql') {
+                // rowCount() must report matched rows, not changed rows, or an
+                // UPDATE that writes identical values looks like "not found".
+                $foundRows = PHP_VERSION_ID >= 80400
+                    ? \Pdo\Mysql::ATTR_FOUND_ROWS
+                    : PDO::MYSQL_ATTR_FOUND_ROWS;
+                $options[$foundRows] = true;
+            }
+
             $this->pdo = new PDO(
                 $dsn,
                 $config['username'],
                 $config['password'],
-                [
-                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                ]
+                $options
             );
         } catch (PDOException $e) {
             throw new \Exception("DB Connection failed: " . $e->getMessage());

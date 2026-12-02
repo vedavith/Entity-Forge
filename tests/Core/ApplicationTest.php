@@ -72,10 +72,32 @@ class ApplicationTest extends TestCase
 
         Mockery::mock('overload:' . CoreSchemaManager::class)->allows('ensure');
 
+        $repo = Mockery::mock('overload:' . TenantRepository::class);
+        $repo->allows('findByTenantId')->andReturn(['tenant_id' => 'acme', 'status' => 'active']);
+
         $app = new Application($this->tmpDir);
         $app->boot(['headers' => ['X-Tenant-ID' => 'acme']], true);
 
         $this->assertSame('acme', TenantContext::getTenantId());
+    }
+
+    #[RunInSeparateProcess]
+    #[PreserveGlobalState(false)]
+    public function test_boot_throws_when_tenant_is_suspended_in_shared_strategy(): void
+    {
+        $this->writeConfig();
+
+        Mockery::mock('overload:' . CoreSchemaManager::class)->allows('ensure');
+
+        $repo = Mockery::mock('overload:' . TenantRepository::class);
+        $repo->allows('findByTenantId')->andReturn(['tenant_id' => 'acme', 'status' => 'suspended']);
+
+        $app = new Application($this->tmpDir);
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageMatches('/Tenant is suspended/');
+
+        $app->boot(['headers' => ['X-Tenant-ID' => 'acme']], true);
     }
 
     #[RunInSeparateProcess]
