@@ -4,6 +4,29 @@ All notable changes to EntityForge are documented here.
 
 ---
 
+## [v2.4.0] — 2026-12-03
+
+### Security
+- **Same-tenant foreign keys** — under the `shared` strategy, generated `belongsTo` foreign keys are `(tenant_id, <fk>) → <parent>(tenant_id, id)`, so a row can no longer reference another tenant's parent row.
+- **Tenant ID length** — tenant IDs are limited to 1–64 characters (`TenantContext::ID_PATTERN`), and `TenantProvisioner::create()` rejects tenant database names over MySQL's 64-character limit before creating anything.
+
+### Added
+- **MySQL integration tests** (`tests/Integration/`) — 14 tests against a real MySQL server, each in a throwaway database: tenant-scoped repository CRUD, `FOUND_ROWS` update semantics, metadata JSON, transactions, generated schema constraints and indexes, migration run/rerun/rollback/dry-run, and provisioning a hyphenated tenant database. Skipped unless `EF_TEST_DB_HOST` is set.
+- CI runs a `mysql:8.4` service for the integration tests.
+
+### Changed
+- Generated tables under the `shared` strategy get `UNIQUE INDEX uix_<table>_tenant_id_id (tenant_id, id)`, so tenant-scoped queries no longer do full table scans.
+- `"timestamps": true` generates `created_at` / `updated_at` as `NOT NULL DEFAULT CURRENT_TIMESTAMP` (`updated_at` also `ON UPDATE CURRENT_TIMESTAMP`); previously they were always `NULL`.
+- `generate --migration` and `generate:all --migration` skip writing a second create migration for a table that already has one, and report the skip. `EntityGenerator::generate()` now returns the existing migration path (`?string`) instead of `void`.
+- `SchemaValidator` validates `hasMany` relations the same way as `belongsTo`.
+- The `CRON CI` workflow is merged into `CI`, so each push runs the PHP 8.3 / 8.4 / 8.5 matrix once instead of twice.
+
+### Upgrade notes
+- Tables generated before v2.4.0 lack the `(tenant_id, id)` index. Before generating a child table that references one, run `ALTER TABLE <parent> ADD UNIQUE INDEX uix_<parent>_tenant_id_id (tenant_id, id);`.
+- Tenant IDs longer than 64 characters are now rejected.
+
+---
+
 ## [v2.3.0] — 2026-12-02
 
 ### Security
@@ -83,6 +106,7 @@ All notable changes to EntityForge are documented here.
 - `TenantContext` static singleton with `LogicException` guard against double-set.
 - `generate`, `generate:all`, `migrate`, `migrate:rollback`, `tenant:create` CLI commands.
 
+[v2.4.0]: https://github.com/vedavith/Entity-Forge/compare/v2.3.0...v2.4.0
 [v2.3.0]: https://github.com/vedavith/Entity-Forge/compare/v2.2.1...v2.3.0
 [v2.2.1]: https://github.com/vedavith/Entity-Forge/compare/v2.2.0...v2.2.1
 [v2.2.0]: https://github.com/vedavith/Entity-Forge/compare/v2.1.1...v2.2.0
