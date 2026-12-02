@@ -4,6 +4,28 @@ All notable changes to EntityForge are documented here.
 
 ---
 
+## [v2.4.1] — 2026-12-03
+
+### Fixed
+- `ConfigValidator` rejects unknown `tenancy.strategy` values (allowed: `shared`, `database`) and unknown `tenancy.resolver` values (allowed: `header`, `subdomain`, `jwt`, `session`). Previously an unknown strategy failed late in `TenantConnectionResolver` or silently disabled tenant scoping in `BaseRepository`.
+- `ConfigValidator` requires `tenancy.jwt_public_key` when the resolver is `jwt`.
+- MySQL connections set `charset=utf8mb4` in the DSN (override with `database.charset`) instead of inheriting the server/client default.
+- "DB Connection failed" exceptions keep the original `PDOException` as the previous exception.
+- `generate:all` exits non-zero when any entity fails, and reports entity configs missing the `entity` key instead of raising an undefined-index warning.
+- `config/saas.yaml` used the unsupported `shared_table` strategy; it now uses `shared`.
+
+### Changed
+- `TenantContext::getTenantId()` is declared to return `string`. It always threw instead of returning `null`, so callers are unaffected; the unreachable null checks in `Application`, `BaseRepository`, and `TenantConnectionResolver` are removed.
+- The `App\` autoload mapping moved to `autoload-dev`. Projects using the generator map `App\` → `app/` in their own `composer.json`.
+
+### Deprecated
+- `TenantGuard` — `TenantContext::getTenantId()` throws the same exception when no tenant is set; use `TenantContext::hasTenantId()` to check without throwing.
+
+### Upgrade notes
+- Configs with an unknown `tenancy.strategy` (e.g. `shared_table`) or `tenancy.resolver` now fail at boot with a clear message.
+
+---
+
 ## [v2.4.0] — 2026-12-03
 
 ### Security
@@ -106,6 +128,7 @@ All notable changes to EntityForge are documented here.
 - `TenantContext` static singleton with `LogicException` guard against double-set.
 - `generate`, `generate:all`, `migrate`, `migrate:rollback`, `tenant:create` CLI commands.
 
+[v2.4.1]: https://github.com/vedavith/Entity-Forge/compare/v2.4.0...v2.4.1
 [v2.4.0]: https://github.com/vedavith/Entity-Forge/compare/v2.3.0...v2.4.0
 [v2.3.0]: https://github.com/vedavith/Entity-Forge/compare/v2.2.1...v2.3.0
 [v2.2.1]: https://github.com/vedavith/Entity-Forge/compare/v2.2.0...v2.2.1
