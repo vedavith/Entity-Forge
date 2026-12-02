@@ -6,7 +6,6 @@ use EntityForge\Database\Connection;
 use EntityForge\Support\Str;
 use EntityForge\Tenant\TenantConnectionResolver;
 use EntityForge\Tenant\TenantContext;
-use EntityForge\Tenant\TenantGuard;
 use Exception;
 use PDO;
 
@@ -43,8 +42,7 @@ abstract class BaseRepository
      */
     protected function getTenantId(): string
     {
-        TenantGuard::ensureTenant();
-        return TenantContext::getTenantId() ?? throw new \LogicException('Tenant ID is null after guard check.');
+        return TenantContext::getTenantId();
     }
 
     /**

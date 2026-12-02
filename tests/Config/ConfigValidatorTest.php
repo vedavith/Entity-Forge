@@ -79,4 +79,47 @@ class ConfigValidatorTest extends TestCase
 
         $this->validator->validate($config);
     }
+
+    public function test_unknown_strategy_throws(): void
+    {
+        $config = $this->fullConfig();
+        $config['tenancy']['strategy'] = 'shared_table';
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageMatches("/Invalid 'tenancy.strategy': 'shared_table'. Expected one of: shared, database/");
+
+        $this->validator->validate($config);
+    }
+
+    public function test_unknown_resolver_throws(): void
+    {
+        $config = $this->fullConfig();
+        $config['tenancy']['resolver'] = 'cookie';
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageMatches("/Invalid 'tenancy.resolver': 'cookie'/");
+
+        $this->validator->validate($config);
+    }
+
+    public function test_jwt_resolver_requires_public_key(): void
+    {
+        $config = $this->fullConfig();
+        $config['tenancy']['resolver'] = 'jwt';
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessageMatches("/jwt_public_key' is required/");
+
+        $this->validator->validate($config);
+    }
+
+    public function test_known_strategy_and_resolver_pass(): void
+    {
+        $config = $this->fullConfig();
+        $config['tenancy'] += ['strategy' => 'database', 'resolver' => 'jwt', 'jwt_public_key' => 'key'];
+
+        $this->validator->validate($config);
+
+        $this->assertTrue(true);
+    }
 }

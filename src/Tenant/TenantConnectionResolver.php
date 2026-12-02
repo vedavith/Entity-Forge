@@ -26,10 +26,6 @@ class TenantConnectionResolver
         if ($strategy === 'database') {
             $tenantId = TenantContext::getTenantId();
 
-            if (!$tenantId) {
-                throw new Exception("Tenant ID not set");
-            }
-
             $dbConfig = $config['database'];
             $dbConfig['database'] = $dbConfig['database'] . '_' . $tenantId;
 
