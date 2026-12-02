@@ -84,10 +84,12 @@ class GenerateAllCommand extends Command
         sort($files);
 
         $configs = [];
+        $failed  = 0;
         foreach ($files as $file) {
             $config = json_decode((string) file_get_contents($file), true);
-            if (!$config) {
-                $output->writeln("<error>Invalid JSON: {$file}</error>");
+            if (!is_array($config) || !isset($config['entity'])) {
+                $output->writeln("<error>Invalid entity config (bad JSON or missing 'entity'): {$file}</error>");
+                $failed++;
                 continue;
             }
             $configs[$config['entity']] = $config;
@@ -123,9 +125,11 @@ class GenerateAllCommand extends Command
                 }
             } catch (\Throwable $e) {
                 $output->writeln("<error>{$e->getMessage()}</error>");
+                $failed++;
             }
         }
 
-        return Command::SUCCESS;
+        // Non-zero exit so scripts / CI notice partial failures
+        return $failed > 0 ? Command::FAILURE : Command::SUCCESS;
     }
 }

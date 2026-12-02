@@ -84,7 +84,7 @@ class Application
      */
     private function assertTenantActive(): void
     {
-        $tenantId = TenantContext::getTenantId() ?? throw new Exception("Tenant not resolved.");
+        $tenantId = TenantContext::getTenantId();
         /** @var TenantRepository $repo */
         $repo = $this->container->make(TenantRepository::class);
         $tenant = $repo->findByTenantId($tenantId);

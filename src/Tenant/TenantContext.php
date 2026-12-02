@@ -32,9 +32,11 @@ class TenantContext
     }
 
     /**
-     * @throws Exception
+     * Never returns null: use hasTenantId() to check without throwing.
+     *
+     * @throws Exception when no tenant is set
      */
-    public static function getTenantId(): ?string
+    public static function getTenantId(): string
     {
         if (self::$tenantId === null) {
             throw new Exception('Tenant ID is not set');

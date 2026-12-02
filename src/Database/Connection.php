@@ -24,6 +24,9 @@ class Connection
             $options = [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
 
             if ($config['driver'] === 'mysql') {
+                // Don't inherit the server/client default (often latin1 or 3-byte utf8)
+                $dsn .= ';charset=' . ($config['charset'] ?? 'utf8mb4');
+
                 // rowCount() must report matched rows, not changed rows, or an
                 // UPDATE that writes identical values looks like "not found".
                 // Looked up by name: Pdo\Mysql only exists on 8.4+, and the
@@ -41,7 +44,7 @@ class Connection
                 $options
             );
         } catch (PDOException $e) {
-            throw new \Exception("DB Connection failed: " . $e->getMessage());
+            throw new \Exception("DB Connection failed: " . $e->getMessage(), 0, $e);
         }
     }
 

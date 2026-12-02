@@ -219,6 +219,28 @@ class ConsoleCommandsTest extends TestCase
         $this->assertStringContainsString('Generated Item', $tester->getDisplay());
     }
 
+    public function test_generate_all_returns_failure_when_any_entity_fails(): void
+    {
+        $tmp = sys_get_temp_dir() . '/ef_con_' . uniqid();
+        mkdir($tmp . '/config/entities', 0755, true);
+        file_put_contents($tmp . '/config/entities/Item.json', json_encode(['entity' => 'Item', 'fields' => ['id' => 'int']]));
+        file_put_contents($tmp . '/config/entities/bad.json', json_encode(['entity' => 'not_pascal_case']));
+        file_put_contents($tmp . '/config/entities/broken.json', '{not json');
+        $origDir = getcwd();
+        chdir($tmp);
+
+        $tester = new CommandTester(new GenerateAllCommand());
+        $code = $tester->execute([]);
+
+        chdir($origDir);
+        $this->removeDir($tmp);
+
+        $this->assertSame(1, $code);
+        $this->assertStringContainsString('Generated Item', $tester->getDisplay());
+        $this->assertStringContainsString('Invalid entity name', $tester->getDisplay());
+        $this->assertStringContainsString('Invalid entity config', $tester->getDisplay());
+    }
+
     public function test_generate_all_reads_strategy_from_application_yaml(): void
     {
         $tmp = sys_get_temp_dir() . '/ef_con_' . uniqid();
