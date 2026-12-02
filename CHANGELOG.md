@@ -4,6 +4,36 @@ All notable changes to EntityForge are documented here.
 
 ---
 
+## [v2.3.0] — 2026-12-02
+
+### Security
+- **Tenant status is checked for every strategy** — `Application::boot()` now runs `assertTenantActive()` under both `shared` and `database` strategies. Previously, suspended or unregistered tenants were accepted under `shared`.
+- **Tenant ID validation at the source** — `TenantContext::setTenantId()` rejects IDs outside `[a-zA-Z0-9_-]`, covering every resolver (header, subdomain, JWT, session). Request-supplied IDs can no longer alter the database DSN. `TenantService::onboard()` uses the same pattern (`TenantContext::ID_PATTERN`).
+
+### Fixed
+- `TenantProvisioner` quotes database names in `CREATE DATABASE` / `DROP DATABASE`, so hyphenated tenant IDs (e.g. `acme-co`) provision correctly.
+- Header lookups are case-insensitive in `Request::header()`, `HeaderTenantResolver`, and `JwtTenantResolver` (PHP-FPM reports `X-Tenant-Id`, not `X-Tenant-ID`).
+- `BaseRepository::update()` and `delete()` return `false` when no row matched (including another tenant's row) instead of always returning `true`. MySQL connections enable `ATTR_FOUND_ROWS` so an update writing identical values still counts as a match.
+- `BaseRepository::update($id, [])` throws `InvalidArgumentException` instead of emitting invalid SQL; `where([])` returns all rows instead of an empty `WHERE`.
+- PHPStan no longer fails on PHP 8.3 — the MySQL `FOUND_ROWS` constant is resolved by name, since `Pdo\Mysql` only exists on PHP 8.4+.
+
+### Upgrade notes
+- With the `shared` strategy, tenants must be registered in the `tenants` table (e.g. via `TenantService::onboard()`); unregistered tenants now get "Tenant not found".
+- Callers that relied on `update()` / `delete()` always returning `true` will now see `false` when no row matches.
+
+---
+
+## [v2.2.1] — 2026-07-08
+
+### Added
+- Scheduled **CRON CI** GitHub Actions workflow for continuous validation across PHP 8.3, 8.4, and 8.5, with Composer validation, dependency caching, PHPStan, and code coverage (minimum 80% line coverage).
+- `CHANGELOG.md` with the full release history.
+
+### Changed
+- Updated the author email in `composer.json`.
+
+---
+
 ## [v2.2.0] — 2026-07-01
 
 ### Added
@@ -53,6 +83,8 @@ All notable changes to EntityForge are documented here.
 - `TenantContext` static singleton with `LogicException` guard against double-set.
 - `generate`, `generate:all`, `migrate`, `migrate:rollback`, `tenant:create` CLI commands.
 
+[v2.3.0]: https://github.com/vedavith/Entity-Forge/compare/v2.2.1...v2.3.0
+[v2.2.1]: https://github.com/vedavith/Entity-Forge/compare/v2.2.0...v2.2.1
 [v2.2.0]: https://github.com/vedavith/Entity-Forge/compare/v2.1.1...v2.2.0
 [v2.1.1]: https://github.com/vedavith/Entity-Forge/compare/v2.1.0...v2.1.1
 [v2.1.0]: https://github.com/vedavith/Entity-Forge/compare/v2.0.0...v2.1.0
