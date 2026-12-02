@@ -21,9 +21,7 @@ class JwtTenantResolver implements TenantResolverInterface
      */
     public function resolve(array $context): string
     {
-        $header = $context['headers']['Authorization']
-            ?? $context['headers']['authorization']
-            ?? null;
+        $header = array_change_key_case($context['headers'] ?? [], CASE_LOWER)['authorization'] ?? null;
 
         if ($header === null) {
             throw new Exception('Authorization header missing.');

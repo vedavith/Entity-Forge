@@ -83,6 +83,16 @@ class TenantProvisionerTest extends TestCase
         $provisioner->create('acme');
     }
 
+    public function test_drop_quotes_database_name_with_hyphen(): void
+    {
+        $pdo = Mockery::mock(PDO::class);
+        $pdo->expects('exec')->with('DROP DATABASE IF EXISTS `app_acme-co`')->andReturn(0);
+
+        $this->provisioner($pdo)->drop('acme-co');
+
+        $this->assertTrue(true);
+    }
+
     public function test_drop_removes_tenant_database(): void
     {
         $provisioner = $this->provisioner($this->mockPdo());

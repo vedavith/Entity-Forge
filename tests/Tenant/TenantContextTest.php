@@ -71,4 +71,18 @@ class TenantContextTest extends TestCase
 
         $this->assertSame('second', TenantContext::getTenantId());
     }
+
+    public function test_set_rejects_unsafe_tenant_id(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        TenantContext::setTenantId('acme;host=evil.example');
+    }
+
+    public function test_set_rejects_empty_tenant_id(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        TenantContext::setTenantId('');
+    }
 }

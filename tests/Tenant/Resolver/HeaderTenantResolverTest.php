@@ -26,6 +26,13 @@ class HeaderTenantResolverTest extends TestCase
         $this->assertSame('bigcorp', $tenantId);
     }
 
+    public function test_header_lookup_is_case_insensitive(): void
+    {
+        $resolver = new HeaderTenantResolver('X-Tenant-ID');
+
+        $this->assertSame('acme', $resolver->resolve(['headers' => ['X-Tenant-Id' => 'acme']]));
+    }
+
     public function test_throws_when_header_missing(): void
     {
         $resolver = new HeaderTenantResolver();
