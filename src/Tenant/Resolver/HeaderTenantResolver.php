@@ -21,10 +21,14 @@ class HeaderTenantResolver implements TenantResolverInterface
      */
     public function resolve(array $context): string
     {
-        if (!isset($context['headers'][$this->headerKey])) {
+        // HTTP header names are case-insensitive (PHP-FPM reports X-Tenant-Id, not X-Tenant-ID)
+        $headers = array_change_key_case($context['headers'] ?? [], CASE_LOWER);
+        $value   = $headers[strtolower($this->headerKey)] ?? null;
+
+        if ($value === null) {
             throw new Exception("Tenant header '{$this->headerKey}' not found.");
         }
 
-        return $context['headers'][$this->headerKey];
+        return (string) $value;
     }
 }

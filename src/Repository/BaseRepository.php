@@ -156,11 +156,11 @@ abstract class BaseRepository
             $params['tenant_id'] = $this->getTenantId();
         }
 
-        $sql = sprintf(
-            'SELECT * FROM %s WHERE %s',
-            $this->table,
-            implode(' AND ', $clauses)
-        );
+        $sql = "SELECT * FROM {$this->table}";
+
+        if ($clauses !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $clauses);
+        }
 
         $statement = $this->connection->getPdo()->prepare($sql);
         $statement->execute($params);
@@ -174,6 +174,10 @@ abstract class BaseRepository
      */
     public function update(int $id, array $data): bool
     {
+        if ($data === []) {
+            throw new \InvalidArgumentException('update() requires at least one column.');
+        }
+
         $setClauses = [];
 
         foreach (array_keys($data) as $column) {
@@ -195,7 +199,20 @@ abstract class BaseRepository
             $params['tenant_id'] = $this->getTenantId();
         }
 
-        return $this->connection->getPdo()->prepare($sql)->execute($params);
+        return $this->executeAffecting($sql, $params);
+    }
+
+    /**
+     * Run a write and report whether it matched any row (false = not found / other tenant's row).
+     *
+     * @param array<string, mixed> $params
+     */
+    private function executeAffecting(string $sql, array $params): bool
+    {
+        $stmt = $this->connection->getPdo()->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->rowCount() > 0;
     }
 
     /**
@@ -211,7 +228,7 @@ abstract class BaseRepository
             $params['tenant_id'] = $this->getTenantId();
         }
 
-        return $this->connection->getPdo()->prepare($sql)->execute($params);
+        return $this->executeAffecting($sql, $params);
     }
 
     private function assertMetaKey(string $key): void

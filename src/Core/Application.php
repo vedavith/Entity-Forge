@@ -46,16 +46,12 @@ class Application
         // in both strategies (shared needs it too for tenant lookups and status checks)
         (new CoreSchemaManager($this->config))->ensure();
 
-        $strategy = $this->config['tenancy']['strategy'] ?? 'shared';
-
         // 🔒 Tenant resolution is explicit
         if ($resolveTenant && ($this->config['tenancy']['enabled'] ?? false)) {
             $this->resolveTenant($context);
 
-            // For database strategy, verify tenant exists and is not suspended
-            if ($strategy === 'database') {
-                $this->assertTenantActive();
-            }
+            // Every strategy: the tenant must exist and not be suspended
+            $this->assertTenantActive();
         }
     }
 
@@ -89,7 +85,8 @@ class Application
     private function assertTenantActive(): void
     {
         $tenantId = TenantContext::getTenantId() ?? throw new Exception("Tenant not resolved.");
-        $repo = new TenantRepository($this->config);
+        /** @var TenantRepository $repo */
+        $repo = $this->container->make(TenantRepository::class);
         $tenant = $repo->findByTenantId($tenantId);
 
         if (!$tenant) {

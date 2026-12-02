@@ -192,6 +192,7 @@ class BaseRepositoryTest extends TestCase
 
         $stmt = Mockery::mock(PDOStatement::class);
         $stmt->allows('execute')->once()->andReturn(true);
+        $stmt->allows('rowCount')->andReturn(1);
 
         $this->pdo->allows('prepare')
             ->with('UPDATE widgets SET name = :name WHERE id = :id AND tenant_id = :tenant_id')
@@ -208,6 +209,7 @@ class BaseRepositoryTest extends TestCase
 
         $stmt = Mockery::mock(PDOStatement::class);
         $stmt->allows('execute')->once()->andReturn(true);
+        $stmt->allows('rowCount')->andReturn(1);
 
         $this->pdo->allows('prepare')
             ->with('DELETE FROM widgets WHERE id = :id AND tenant_id = :tenant_id')
@@ -236,6 +238,49 @@ class BaseRepositoryTest extends TestCase
         $results = $this->repo('shared')->where(['status' => 'active']);
 
         $this->assertSame([], $results);
+    }
+
+    public function test_update_returns_false_when_no_row_matched(): void
+    {
+        TenantContext::setTenantId('acme');
+
+        $stmt = Mockery::mock(PDOStatement::class);
+        $stmt->allows('execute')->once()->andReturn(true);
+        $stmt->allows('rowCount')->andReturn(0);
+        $this->pdo->allows('prepare')->andReturn($stmt);
+
+        $this->assertFalse($this->repo('shared')->update(99, ['name' => 'Bob']));
+    }
+
+    public function test_delete_returns_false_when_no_row_matched(): void
+    {
+        TenantContext::setTenantId('acme');
+
+        $stmt = Mockery::mock(PDOStatement::class);
+        $stmt->allows('execute')->once()->andReturn(true);
+        $stmt->allows('rowCount')->andReturn(0);
+        $this->pdo->allows('prepare')->andReturn($stmt);
+
+        $this->assertFalse($this->repo('shared')->delete(99));
+    }
+
+    public function test_update_throws_on_empty_data(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/at least one column/');
+
+        $this->repo('database')->update(1, []);
+    }
+
+    public function test_where_with_no_conditions_omits_where_clause(): void
+    {
+        $stmt = Mockery::mock(PDOStatement::class);
+        $stmt->allows('execute')->with([])->once()->andReturn(true);
+        $stmt->allows('fetchAll')->with(PDO::FETCH_ASSOC)->andReturn([]);
+
+        $this->pdo->allows('prepare')->with('SELECT * FROM widgets')->andReturn($stmt);
+
+        $this->assertSame([], $this->repo('database')->where([]));
     }
 
     public function test_create_throws_on_invalid_column_name(): void
