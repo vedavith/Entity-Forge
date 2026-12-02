@@ -23,7 +23,7 @@ class TenantService
     public function onboard(string $tenantId, string $name): void
     {
         if (!preg_match(TenantContext::ID_PATTERN, $tenantId)) {
-            throw new \Exception("Invalid tenant ID '{$tenantId}': only letters, numbers, hyphens, and underscores are allowed.");
+            throw new \Exception("Invalid tenant ID '{$tenantId}': use 1-64 letters, numbers, hyphens, or underscores.");
         }
 
         if ($this->repo->exists($tenantId)) {

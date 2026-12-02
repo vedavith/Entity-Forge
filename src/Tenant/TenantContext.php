@@ -6,8 +6,11 @@ use Exception;
 
 class TenantContext
 {
-    /** Tenant IDs end up in database names and DSNs, so keep them to a safe charset. */
-    public const ID_PATTERN = '/^[a-zA-Z0-9_-]+$/';
+    /**
+     * Tenant IDs end up in database names and DSNs, so keep them to a safe charset.
+     * 64 chars = MySQL's identifier limit, and fits the tenants.tenant_id column.
+     */
+    public const ID_PATTERN = '/^[a-zA-Z0-9_-]{1,64}$/';
 
     private static ?string $tenantId = null;
 
@@ -15,7 +18,7 @@ class TenantContext
     {
         if (!preg_match(self::ID_PATTERN, $tenantId)) {
             throw new \InvalidArgumentException(
-                "Invalid tenant ID '{$tenantId}': only letters, numbers, hyphens, and underscores are allowed."
+                "Invalid tenant ID '{$tenantId}': use 1-64 letters, numbers, hyphens, or underscores."
             );
         }
 

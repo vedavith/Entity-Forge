@@ -250,4 +250,25 @@ class MigrationBuilderTest extends TestCase
         $this->assertStringContainsString('FOREIGN KEY (tenant_id, product_id) REFERENCES products(tenant_id, id)', $sql);
         $this->assertStringContainsString('UNIQUE INDEX uix_order_items_tenant_id_order_id_product_id', $sql);
     }
+
+    public function test_build_up_timestamps_get_database_defaults(): void
+    {
+        $schema = new EntitySchema(['entity' => 'Post', 'fields' => ['title' => 'string'], 'timestamps' => true]);
+
+        $sql = $this->builder->buildUp($schema);
+
+        $this->assertStringContainsString('created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP', $sql);
+        $this->assertStringContainsString(
+            'updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+            $sql
+        );
+    }
+
+    public function test_build_up_plain_datetime_field_named_created_at_without_timestamps_flag(): void
+    {
+        $sql = $this->builder->buildUp($this->schema(['created_at' => 'datetime']));
+
+        $this->assertStringContainsString('created_at DATETIME', $sql);
+        $this->assertStringNotContainsString('CURRENT_TIMESTAMP', $sql);
+    }
 }

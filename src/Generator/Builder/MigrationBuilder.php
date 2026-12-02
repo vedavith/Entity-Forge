@@ -31,11 +31,17 @@ class MigrationBuilder
             $definitions[] = "UNIQUE INDEX uix_{$table}_tenant_id_id (tenant_id, id)";
         }
 
+        // "timestamps": true — let MySQL fill these; BaseRepository never sets them.
+        $timestampDefaults = $schema->hasTimestamps() ? [
+            'created_at' => 'created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+            'updated_at' => 'updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        ] : [];
+
         foreach ($fields as $name => $type) {
             if ($name === 'id' || $name === 'tenant_id' || in_array($name, $fkColumns, true)) {
                 continue;
             }
-            $definitions[] = $this->mapColumn($name, $type);
+            $definitions[] = $timestampDefaults[$name] ?? $this->mapColumn($name, $type);
         }
 
         foreach ($relations['belongsTo'] ?? [] as $refEntity => $fkColumn) {

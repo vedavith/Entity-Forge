@@ -93,6 +93,18 @@ class TenantProvisionerTest extends TestCase
         $this->assertTrue(true);
     }
 
+    public function test_create_rejects_database_name_over_64_chars_before_creating(): void
+    {
+        $pdo = Mockery::mock(PDO::class);
+        $pdo->expects('exec')->never();
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/64-character limit/');
+
+        // 'app_' + 61 chars = 65
+        $this->provisioner($pdo)->create(str_repeat('a', 61));
+    }
+
     public function test_drop_removes_tenant_database(): void
     {
         $provisioner = $this->provisioner($this->mockPdo());

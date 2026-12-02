@@ -193,4 +193,36 @@ class SchemaValidatorTest extends TestCase
 
         $this->validator->validate(['entity' => 'Account', 'metadata' => 'yes']);
     }
+
+    public function test_invalid_has_many_entity_name_throws(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/Invalid relation entity name/');
+
+        $this->validator->validate([
+            'entity'    => 'User',
+            'relations' => ['hasMany' => ['Post;evil()' => 'user_id']],
+        ]);
+    }
+
+    public function test_invalid_has_many_fk_column_throws(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessageMatches('/Invalid foreign key column name in hasMany.Post/');
+
+        $this->validator->validate([
+            'entity'    => 'User',
+            'relations' => ['hasMany' => ['Post' => 'User Id']],
+        ]);
+    }
+
+    public function test_valid_has_many_relation_passes(): void
+    {
+        $this->validator->validate([
+            'entity'    => 'User',
+            'relations' => ['hasMany' => ['Post' => 'user_id']],
+        ]);
+
+        $this->assertTrue(true);
+    }
 }

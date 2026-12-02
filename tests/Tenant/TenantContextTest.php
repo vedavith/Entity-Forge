@@ -85,4 +85,18 @@ class TenantContextTest extends TestCase
 
         TenantContext::setTenantId('');
     }
+
+    public function test_set_rejects_tenant_id_longer_than_64_chars(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+
+        TenantContext::setTenantId(str_repeat('a', 65));
+    }
+
+    public function test_set_accepts_64_char_tenant_id(): void
+    {
+        TenantContext::setTenantId(str_repeat('a', 64));
+
+        $this->assertSame(64, strlen((string) TenantContext::getTenantId()));
+    }
 }

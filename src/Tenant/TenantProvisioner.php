@@ -15,6 +15,12 @@ class TenantProvisioner
         $dbConfig = $this->config['database'];
         $dbName = $dbConfig['database'] . '_' . $tenantId;
 
+        if (strlen($dbName) > 64) {
+            throw new \InvalidArgumentException(
+                "Database name '{$dbName}' exceeds MySQL's 64-character limit; use a shorter tenant ID."
+            );
+        }
+
         $this->createDatabase($dbConfig, $dbName);
 
         $tenantConfig = $dbConfig;
