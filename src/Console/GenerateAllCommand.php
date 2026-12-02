@@ -116,8 +116,11 @@ class GenerateAllCommand extends Command
 
         foreach ($configs as $entityName => $config) {
             try {
-                $generator->generate($config, $withMigration, $pkMap, $strategy);
+                $existing = $generator->generate($config, $withMigration, $pkMap, $strategy);
                 $output->writeln("<info>Generated {$entityName}</info>");
+                if ($existing !== null) {
+                    $output->writeln("<comment>Skipped migration for {$entityName}: {$existing} already creates this table.</comment>");
+                }
             } catch (\Throwable $e) {
                 $output->writeln("<error>{$e->getMessage()}</error>");
             }
