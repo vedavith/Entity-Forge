@@ -26,9 +26,11 @@ class Connection
             if ($config['driver'] === 'mysql') {
                 // rowCount() must report matched rows, not changed rows, or an
                 // UPDATE that writes identical values looks like "not found".
-                $foundRows = PHP_VERSION_ID >= 80400
-                    ? \Pdo\Mysql::ATTR_FOUND_ROWS
-                    : PDO::MYSQL_ATTR_FOUND_ROWS;
+                // Looked up by name: Pdo\Mysql only exists on 8.4+, and the
+                // PDO::MYSQL_* form is deprecated on 8.5.
+                $foundRows = (int) constant(PHP_VERSION_ID >= 80400
+                    ? 'Pdo\Mysql::ATTR_FOUND_ROWS'
+                    : 'PDO::MYSQL_ATTR_FOUND_ROWS');
                 $options[$foundRows] = true;
             }
 
