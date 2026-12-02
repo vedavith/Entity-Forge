@@ -5,6 +5,14 @@ on:
     branches: ["main", "feature/**"]
   pull_request:
     branches: ["main"]
+  workflow_dispatch:
+  schedule:
+    # 06:00 IST
+    - cron: "30 0 * * *"
+    # 12:00 IST
+    - cron: "30 6 * * *"
+    # 18:00 IST
+    - cron: "30 12 * * *"
 
 permissions:
   contents: read
@@ -19,9 +27,27 @@ jobs:
       matrix:
         php: ["8.3", "8.4", "8.5"]
 
+    services:
+      # Real MySQL for tests/Integration (skipped when EF_TEST_DB_HOST is unset)
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
     env:
-      # Collect coverage only on 8.4 on PRs and pushes to main — keeps all other runs fast
-      LOG_COVERAGE: "${{ fromJSON('{true: \"1\", false: \"\"}')[matrix.php == '8.4' && (github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))] }}"
+      # Collect coverage only on 8.4 on PRs, pushes to main, and scheduled runs
+      LOG_COVERAGE: "${{ (matrix.php == '8.4' && (github.event_name == 'pull_request' || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main'))) && '1' || '' }}"
+      EF_TEST_DB_HOST: 127.0.0.1
+      EF_TEST_DB_PORT: 3306
+      EF_TEST_DB_USER: root
+      EF_TEST_DB_PASSWORD: root
 
     steps:
       - name: Checkout

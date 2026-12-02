@@ -33,13 +33,14 @@ class EntityGenerator
      * @param array<string, mixed> $config
      * @param array<string, string> $pkMap      entity name → primary key column for FK resolution
      * @param string                $strategy   tenancy strategy — passed through to MigrationBuilder
+     * @return string|null path of an existing create migration that caused the new one to be skipped
      */
     public function generate(
         array $config,
         bool $withMigration = false,
         array $pkMap = [],
         string $strategy = 'shared'
-    ): void {
+    ): ?string {
         $this->validator->validate($config);
 
         $schema     = new EntitySchema($config);
@@ -49,6 +50,13 @@ class EntityGenerator
         $this->writer->write("app/Repository/{$entityName}Repository.php", $this->repositoryBuilder->build($schema));
 
         if ($withMigration) {
+            // A second CREATE TABLE migration would fail on migrate ("table already exists").
+            $table    = Str::toTableName($entityName);
+            $existing = glob("database/migrations/*_create_{$table}_table.up.sql") ?: [];
+            if ($existing !== []) {
+                return $existing[0];
+            }
+
             $baseName = $this->generateMigrationBaseName($entityName);
 
             $this->writer->write(
@@ -60,6 +68,8 @@ class EntityGenerator
                 $this->migrationBuilder->buildDown($schema)
             );
         }
+
+        return null;
     }
 
     private function generateMigrationBaseName(string $entity): string

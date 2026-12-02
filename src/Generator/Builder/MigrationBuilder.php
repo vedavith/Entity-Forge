@@ -22,15 +22,26 @@ class MigrationBuilder
 
         $definitions = ['id INT AUTO_INCREMENT PRIMARY KEY'];
 
-        if ($strategy === 'shared') {
+        $shared = $strategy === 'shared';
+
+        if ($shared) {
             $definitions[] = 'tenant_id VARCHAR(255) NOT NULL';
+            // Indexes every tenant-scoped query (leftmost tenant_id) and is the
+            // target that child tables' tenant-safe foreign keys reference.
+            $definitions[] = "UNIQUE INDEX uix_{$table}_tenant_id_id (tenant_id, id)";
         }
+
+        // "timestamps": true — let MySQL fill these; BaseRepository never sets them.
+        $timestampDefaults = $schema->hasTimestamps() ? [
+            'created_at' => 'created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+            'updated_at' => 'updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        ] : [];
 
         foreach ($fields as $name => $type) {
             if ($name === 'id' || $name === 'tenant_id' || in_array($name, $fkColumns, true)) {
                 continue;
             }
-            $definitions[] = $this->mapColumn($name, $type);
+            $definitions[] = $timestampDefaults[$name] ?? $this->mapColumn($name, $type);
         }
 
         foreach ($relations['belongsTo'] ?? [] as $refEntity => $fkColumn) {
@@ -38,7 +49,11 @@ class MigrationBuilder
             $refPk      = $pkMap[$refEntity] ?? 'id';
             $constraint = "fk_{$table}_{$fkColumn}";
             $definitions[] = "{$fkColumn} INT NOT NULL";
-            $definitions[] = "CONSTRAINT {$constraint} FOREIGN KEY ({$fkColumn}) REFERENCES {$refTable}({$refPk})";
+            // Shared strategy: include tenant_id so a row can only reference a
+            // parent owned by the same tenant.
+            $definitions[] = $shared
+                ? "CONSTRAINT {$constraint} FOREIGN KEY (tenant_id, {$fkColumn}) REFERENCES {$refTable}(tenant_id, {$refPk})"
+                : "CONSTRAINT {$constraint} FOREIGN KEY ({$fkColumn}) REFERENCES {$refTable}({$refPk})";
         }
 
         if ($schema->hasMetadata()) {

@@ -33,13 +33,15 @@ class SchemaValidator
             }
         }
 
-        // Relations validation
-        foreach ($config['relations']['belongsTo'] ?? [] as $refEntity => $fkColumn) {
-            if (!preg_match('/^[A-Z][A-Za-z0-9]*$/', $refEntity)) {
-                throw new \InvalidArgumentException("Invalid relation entity name: {$refEntity}");
-            }
-            if (!preg_match('/^[a-z_][a-z0-9_]*$/', $fkColumn)) {
-                throw new \InvalidArgumentException("Invalid foreign key column name: {$fkColumn}");
+        // Relations validation — both kinds are interpolated into generated PHP/SQL
+        foreach (['belongsTo', 'hasMany'] as $kind) {
+            foreach ($config['relations'][$kind] ?? [] as $refEntity => $fkColumn) {
+                if (!preg_match('/^[A-Z][A-Za-z0-9]*$/', (string) $refEntity)) {
+                    throw new \InvalidArgumentException("Invalid relation entity name: {$refEntity}");
+                }
+                if (!is_string($fkColumn) || !preg_match('/^[a-z_][a-z0-9_]*$/', $fkColumn)) {
+                    throw new \InvalidArgumentException("Invalid foreign key column name in {$kind}.{$refEntity}");
+                }
             }
         }
 

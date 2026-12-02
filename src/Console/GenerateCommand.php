@@ -53,8 +53,11 @@ class GenerateCommand extends Command
         $generator = new EntityGenerator();
 
         try {
-            $generator->generate($config, $withMigration, [], $strategy);
+            $existing = $generator->generate($config, $withMigration, [], $strategy);
             $output->writeln("<info>Generated {$entity} successfully.</info>");
+            if ($existing !== null) {
+                $output->writeln("<comment>Skipped migration: {$existing} already creates this table. Write an ALTER migration for schema changes.</comment>");
+            }
         } catch (\Throwable $e) {
             $output->writeln("<error>Error generating {$entity}: {$e->getMessage()}</error>");
             return Command::FAILURE;

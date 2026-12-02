@@ -90,6 +90,26 @@ class EntityGeneratorTest extends TestCase
         $this->assertNotSame(basename($migrations[0]), basename($migrations[1]));
     }
 
+    public function test_generate_skips_migration_when_table_already_has_one(): void
+    {
+        $this->assertNull($this->generator->generate($this->minimalConfig(), true));
+
+        $existing = $this->generator->generate($this->minimalConfig(), true);
+
+        $this->assertNotNull($existing);
+        $this->assertStringEndsWith('_create_widgets_table.up.sql', $existing);
+        $this->assertCount(1, glob($this->tmpDir . '/database/migrations/*.up.sql'));
+        $this->assertCount(1, glob($this->tmpDir . '/database/migrations/*.down.sql'));
+    }
+
+    public function test_generate_does_not_treat_similar_table_name_as_existing(): void
+    {
+        $this->generator->generate(['entity' => 'AdminWidget', 'fields' => ['id' => 'int']], true);
+
+        $this->assertNull($this->generator->generate($this->minimalConfig(), true));
+        $this->assertCount(2, glob($this->tmpDir . '/database/migrations/*.up.sql'));
+    }
+
     public function test_generate_throws_on_invalid_schema(): void
     {
         $this->expectException(\InvalidArgumentException::class);
