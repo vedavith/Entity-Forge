@@ -35,6 +35,7 @@ class GenerateAllCommand extends Command
         }
 
         $sorted = [];
+        /** @var array<string, 'pending'|'done'> $visited  updated by recursive $visit() calls via reference */
         $visited = [];
 
         $visit = function (string $name) use (&$visit, &$sorted, &$visited, $configs, $deps): void {
