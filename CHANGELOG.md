@@ -4,6 +4,13 @@ All notable changes to EntityForge are documented here.
 
 ---
 
+## [v2.4.2] — 2026-12-10
+
+### Fixed
+- PHPStan 2.4.0 reported the circular-dependency check in `GenerateAllCommand::sortByDependencies()` as always false (`identical.alwaysFalse`), failing CI. This was a false positive: the recursive `$visit()` call reads the `'pending'` state through the by-reference `$visited` map. The map now declares its type (`array<string, 'pending'|'done'>`); static analysis passes on PHPStan 2.2–2.4. No runtime change.
+
+---
+
 ## [v2.4.1] — 2026-12-03
 
 ### Fixed
@@ -128,6 +135,7 @@ All notable changes to EntityForge are documented here.
 - `TenantContext` static singleton with `LogicException` guard against double-set.
 - `generate`, `generate:all`, `migrate`, `migrate:rollback`, `tenant:create` CLI commands.
 
+[v2.4.2]: https://github.com/vedavith/Entity-Forge/compare/v2.4.1...v2.4.2
 [v2.4.1]: https://github.com/vedavith/Entity-Forge/compare/v2.4.0...v2.4.1
 [v2.4.0]: https://github.com/vedavith/Entity-Forge/compare/v2.3.0...v2.4.0
 [v2.3.0]: https://github.com/vedavith/Entity-Forge/compare/v2.2.1...v2.3.0
