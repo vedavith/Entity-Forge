@@ -3,7 +3,9 @@
 [![CI](https://github.com/vedavith/Entity-Forge/actions/workflows/php.yml/badge.svg)](https://github.com/vedavith/Entity-Forge/actions/workflows/php.yml)
 [![codecov](https://codecov.io/gh/vedavith/Entity-Forge/graph/badge.svg)](https://codecov.io/gh/vedavith/Entity-Forge)
 ![Packagist Version](https://img.shields.io/packagist/v/entity-forge/entity-forge)
-
+![GitHub Release](https://img.shields.io/github/v/release/vedavith/entity-forge)
+![GitHub License](https://img.shields.io/github/license/vedavith/entity-forge)
+![Packagist Downloads](https://img.shields.io/packagist/dt/entity-forge/entity-forge)
 
 **EntityForge** is a configuration-driven, multi-tenant SaaS framework built in PHP 8.3+.
 
